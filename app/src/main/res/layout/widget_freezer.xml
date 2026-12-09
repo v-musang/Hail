@@ -2,37 +2,25 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:id="@+id/widget_root"
     android:orientation="vertical"
-    android:padding="8dp"
-    android:background="#E61E3A5F">
+    android:gravity="center"
+    android:background="#E61E3A5F"
+    android:padding="12dp">
 
     <TextView
-        android:id="@+id/widget_title"
-        android:layout_width="match_parent"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Freezer"
+        android:text="❄"
+        android:textSize="32sp"
+        android:textColor="#FFFFFF" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Buka Freezer"
         android:textColor="#FFFFFF"
-        android:textSize="15sp"
-        android:textStyle="bold" />
-
-    <TextView
-        android:id="@+id/widget_subtitle"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Frozen apps"
-        android:textColor="#B3FFFFFF"
-        android:textSize="11sp"
-        android:paddingBottom="6dp" />
-
-    <ListView
-        android:id="@+id/widget_list"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:divider="@null"
-        android:dividerHeight="0dp"
-        android:numColumns="4"
-        android:verticalSpacing="4dp"
-        android:horizontalSpacing="4dp"
-        android:stretchMode="columnWidth" />
+        android:textStyle="bold"
+        android:textSize="14sp"
+        android:paddingTop="4dp" />
 </LinearLayout>
