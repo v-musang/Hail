@@ -40,7 +40,6 @@ class FreezerActivity : AppCompatActivity() {
         grid = findViewById(R.id.freezer_grid)
         grid.adapter = adapter
 
-        // Logika Freeze All (Tombol Melayang)
         findViewById<FloatingActionButton>(R.id.fab_freeze_all).setOnClickListener {
             CoroutineScope(Dispatchers.IO).launch {
                 val appsToFreeze = adapter.items.filter { !AppManager.isAppFrozen(it.packageName) }
@@ -59,7 +58,6 @@ class FreezerActivity : AppCompatActivity() {
             }
         }
 
-        // Klik Biasa: Buka Aplikasi
         grid.setOnItemClickListener { _, _, pos, _ ->
             val info = adapter.items[pos]
             if (info.applicationInfo == null) return@setOnItemClickListener
@@ -73,7 +71,6 @@ class FreezerActivity : AppCompatActivity() {
             }
         }
 
-        // Tekan Lama: Bekukan Aplikasi
         grid.setOnItemLongClickListener { _, _, pos, _ ->
             val info = adapter.items[pos]
             MaterialAlertDialogBuilder(this)
@@ -90,7 +87,6 @@ class FreezerActivity : AppCompatActivity() {
         reload()
     }
 
-    // Menu Titik Tiga (Tambah Aplikasi)
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.menu_freezer, menu)
         return true
@@ -106,11 +102,11 @@ class FreezerActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        reload() // Ini kunci sinkronisasi!
+        reload()
     }
 
     private fun reload() {
-        // Mengambil dari HailData, jadi kalau di-uncheck di Hail, pasti hilang di sini
+        // Hanya ambil yang ada di checkedList (yang sudah di-pin/centang di Hail)
         adapter.items = HailData.checkedList.filter { it.applicationInfo != null }
         adapter.notifyDataSetChanged()
         val total = adapter.items.size
