@@ -37,23 +37,18 @@ class FreezerActivity : AppCompatActivity() {
 
         val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
         setSupportActionBar(toolbar)
-        
-        // PAKSA BACK LANGSUNG KE HOME SCREEN (Anti-Loop)
+
+        // FIX ANDROID 13+: Pakai OnBackPressedCallback
+        onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                goHome()
+            }
+        })
         toolbar.setNavigationOnClickListener { goHome() }
 
-        subtitle = findViewById(R.id.freezer_subtitle)
-        grid = findViewById(R.id.freezer_grid)
-        grid.adapter = adapter
-
         
-
-        findViewById<FloatingActionButton>(R.id.fab_freeze_all).setOnClickListener {
-            CoroutineScope(Dispatchers.IO).launch {
-                val appsToFreeze = adapter.items.filter { !AppManager.isAppFrozen(it.packageName) }
-                if (appsToFreeze.isEmpty()) {
-                    runOnUiThread { HUI.showToast("Semua aplikasi sudah dibekukan!") }
-                    return@launch
-                }
+        // PAKSA BACK LANGSUNG KE HOME SCREEN (Anti-Loop)
+        
                 var count = 0
                 appsToFreeze.forEach {
                     if (AppManager.setAppFrozen(it.packageName, true)) count++
@@ -128,6 +123,11 @@ class FreezerActivity : AppCompatActivity() {
     
 
 
+    
+
+    
+
+
     private fun goHome() {
         val intent = Intent(Intent.ACTION_MAIN)
         intent.addCategory(Intent.CATEGORY_HOME)
@@ -135,10 +135,6 @@ class FreezerActivity : AppCompatActivity() {
         startActivity(intent)
         finishAffinity()
         overridePendingTransition(0, R.anim.scale_out)
-    }
-
-    override fun onBackPressed() {
-        goHome()
     }
 
     private fun reload() {
