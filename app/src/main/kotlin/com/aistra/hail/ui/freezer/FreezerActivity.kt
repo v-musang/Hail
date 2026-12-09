@@ -61,8 +61,17 @@ class FreezerActivity : AppCompatActivity() {
         }
 
         grid.setOnItemClickListener { _, _, pos, _ ->
-            val info = adapter.items[pos]
+            // Cek apakah item yang diklik adalah string "ADD_BUTTON" (tombol +)
+            val item = adapter.getItem(pos)
+            if (item == "ADD_BUTTON") {
+                startActivity(Intent(this, AddAppActivity::class.java))
+                return@setOnItemClickListener
+            }
+            
+            // Jika bukan tombol +, maka itu AppInfo (aplikasi)
+            val info = item as com.aistra.hail.app.AppInfo
             if (info.applicationInfo == null) return@setOnItemClickListener
+            
             CoroutineScope(Dispatchers.IO).launch {
                 val frozen = AppManager.isAppFrozen(info.packageName)
                 if (frozen) AppManager.setAppFrozen(info.packageName, false)
@@ -72,9 +81,14 @@ class FreezerActivity : AppCompatActivity() {
                 }
             }
         }
+            }
+        }
 
         grid.setOnItemLongClickListener { _, _, pos, _ ->
-            val info = adapter.items[pos]
+            val item = adapter.getItem(pos)
+            if (item == "ADD_BUTTON") return@setOnItemLongClickListener true
+            
+            val info = item as com.aistra.hail.app.AppInfo
             val isFrozen = AppManager.isAppFrozen(info.packageName)
             
             MaterialAlertDialogBuilder(this)
@@ -89,6 +103,15 @@ class FreezerActivity : AppCompatActivity() {
                                 AppManager.setAppFrozen(info.packageName, !isFrozen)
                                 runOnUiThread { reload() }
                             }
+                        }
+                        1 -> {
+                            HailData.removeCheckedApp(info.packageName)
+                            reload()
+                        }
+                    }
+                }.show()
+            true
+        }
                         }
                         1 -> {
                             HailData.removeCheckedApp(info.packageName)
