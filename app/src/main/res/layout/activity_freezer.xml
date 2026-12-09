@@ -56,4 +56,16 @@
         app:backgroundTint="#FFFFFF"
         app:tint="#1E3A5F" />
 
+
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fab_add_app"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|start"
+        android:layout_marginBottom="32dp"
+        android:layout_marginStart="24dp"
+        android:src="@drawable/ic_baseline_add"
+        app:backgroundTint="#FFFFFF"
+        app:tint="#1E3A5F" />
+
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

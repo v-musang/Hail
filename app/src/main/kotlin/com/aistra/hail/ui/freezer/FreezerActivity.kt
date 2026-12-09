@@ -52,6 +52,10 @@ class FreezerActivity : AppCompatActivity() {
         grid = findViewById(R.id.freezer_grid)
         grid.adapter = adapter
 
+        findViewById<FloatingActionButton>(R.id.fab_add_app).setOnClickListener {
+            startActivity(Intent(this, AddAppActivity::class.java))
+        }
+
         findViewById<FloatingActionButton>(R.id.fab_freeze_all).setOnClickListener {
             CoroutineScope(Dispatchers.IO).launch {
                 val appsToFreeze = adapter.items.filter { !AppManager.isAppFrozen(it.packageName) }
