@@ -2,14 +2,14 @@ package com.aistra.hail.widgets
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.drawable.BitmapDrawable
 import android.widget.RemoteViews
 import android.widget.RemoteViewsService
 import com.aistra.hail.R
 import com.aistra.hail.app.AppInfo
-import com.aistra.hail.app.AppManager
 import com.aistra.hail.app.HailData
-import com.aistra.hail.utils.AppIconCache
-import com.aistra.hail.utils.HPackages
 
 class WidgetFactory(private val context: Context) : RemoteViewsService.RemoteViewsFactory {
 
@@ -31,15 +31,26 @@ class WidgetFactory(private val context: Context) : RemoteViewsService.RemoteVie
         val pkg = info.packageName
         val appInfo = info.applicationInfo ?: return views
 
-        views.setImageViewBitmap(
-            R.id.item_icon,
-            AppIconCache.getIconBitmap(context, appInfo, HPackages.myUserId)
-        )
+        // Ambil icon langsung dari PackageManager (sinkron)
+        val drawable = runCatching { appInfo.loadIcon(context.packageManager) }.getOrNull()
+        val bitmap: Bitmap? = when (drawable) {
+            is BitmapDrawable -> drawable.bitmap
+            null -> null
+            else -> {
+                val w = drawable.intrinsicWidth.coerceAtLeast(1)
+                val h = drawable.intrinsicHeight.coerceAtLeast(1)
+                Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).also {
+                    val c = Canvas(it)
+                    drawable.setBounds(0, 0, c.width, c.height)
+                    drawable.draw(c)
+                }
+            }
+        }
+        if (bitmap != null) views.setImageViewBitmap(R.id.item_icon, bitmap)
+
         views.setTextViewText(R.id.item_name, info.name)
 
-        val fillIn = Intent().apply {
-            putExtra(WidgetProvider.EXTRA_PACKAGE, pkg)
-        }
+        val fillIn = Intent().apply { putExtra(WidgetProvider.EXTRA_PACKAGE, pkg) }
         views.setOnClickFillInIntent(R.id.item_icon, fillIn)
         views.setOnClickFillInIntent(R.id.item_name, fillIn)
         return views
