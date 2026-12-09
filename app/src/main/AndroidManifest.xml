@@ -150,6 +150,11 @@
                 android:resource="@xml/widget_freezer_info" />
         </receiver>
     
+    
+        <service
+            android:name=".widgets.WidgetService"
+            android:exported="false"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
     </application>
 
 </manifest>
