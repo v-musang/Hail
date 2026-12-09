@@ -163,3 +163,4 @@
     <string name="widget_freezer_label">Hail Freezer</string>
     <string name="widget_freezer_desc">Freeze apps dari Hail langsung dari home screen</string>
 </resources>
+    <string name="auto_freezer_desc">Aktifkan ini agar aplikasi otomatis dibekukan saat kamu keluar dari aplikasi tersebut.</string>

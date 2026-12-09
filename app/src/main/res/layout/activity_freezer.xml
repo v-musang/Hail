@@ -13,7 +13,8 @@
         android:background="@android:color/transparent"
         app:title="Freezer"
         app:titleTextColor="#FFFFFF"
-        app:navigationIcon="@drawable/ic_back_white" />
+        app:navigationIcon="@drawable/ic_back_white"
+        app:menu="@menu/menu_freezer" />
 
     <TextView
         android:id="@+id/freezer_subtitle"
@@ -30,8 +31,8 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:numColumns="4"
-        android:horizontalSpacing="8dp"
+        android:numColumns="3"
+        android:horizontalSpacing="12dp"
         android:verticalSpacing="16dp"
         android:padding="16dp"
         android:clipToPadding="false"
