@@ -17,6 +17,7 @@ import com.aistra.hail.app.AppManager
 import com.aistra.hail.app.HailData
 import com.aistra.hail.utils.HUI
 import com.google.android.material.appbar.MaterialToolbar
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -32,23 +33,58 @@ class FreezerActivity : AppCompatActivity() {
         
         val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
         setSupportActionBar(toolbar)
-        toolbar.setNavigationOnClickListener { onBackPressedDispatcher.onBackPressed() } // Back langsung keluar
+        // Tombol back langsung keluar (finish)
+        toolbar.setNavigationOnClickListener { onBackPressedDispatcher.onBackPressed() }
 
         subtitle = findViewById(R.id.freezer_subtitle)
         grid = findViewById(R.id.freezer_grid)
         grid.adapter = adapter
 
+        // KLIK BIASA: Buka Aplikasi / Unfreeze
         grid.setOnItemClickListener { _, _, pos, _ ->
             val info = adapter.items[pos]
+            if (info.applicationInfo == null) {
+                HUI.showToast(R.string.app_not_installed)
+                return@setOnItemClickListener
+            }
+            
             CoroutineScope(Dispatchers.IO).launch {
                 val frozen = AppManager.isAppFrozen(info.packageName)
-                AppManager.setAppFrozen(info.packageName, !frozen)
+                if (frozen) {
+                    // Kalau beku, cairkan dulu
+                    AppManager.setAppFrozen(info.packageName, false)
+                }
+                // Buka aplikasinya
                 runOnUiThread {
-                    HUI.showToast(if (!frozen) R.string.msg_freeze else R.string.msg_unfreeze, info.name)
+                    if (frozen) HUI.showToast(R.string.msg_unfreeze, info.name)
                     reload()
+                    packageManager.getLaunchIntentForPackage(info.packageName)?.let {
+                        startActivity(it)
+                    } ?: HUI.showToast(R.string.activity_not_found)
                 }
             }
         }
+
+        // TEKAN LAMA: Bekukan Aplikasi
+        grid.setOnItemLongClickListener { _, _, pos, _ ->
+            val info = adapter.items[pos]
+            MaterialAlertDialogBuilder(this)
+                .setTitle(info.name)
+                .setMessage("Bekukan aplikasi ini?")
+                .setPositiveButton("Bekukan") { _, _ ->
+                    CoroutineScope(Dispatchers.IO).launch {
+                        AppManager.setAppFrozen(info.packageName, true)
+                        runOnUiThread {
+                            HUI.showToast(R.string.msg_freeze, info.name)
+                            reload()
+                        }
+                    }
+                }
+                .setNegativeButton("Batal", null)
+                .show()
+            true
+        }
+
         reload()
     }
 
