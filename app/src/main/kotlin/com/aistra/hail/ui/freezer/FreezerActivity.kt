@@ -73,15 +73,27 @@ class FreezerActivity : AppCompatActivity() {
 
         grid.setOnItemLongClickListener { _, _, pos, _ ->
             val info = adapter.items[pos]
+            val isFrozen = AppManager.isAppFrozen(info.packageName)
+            
             MaterialAlertDialogBuilder(this)
                 .setTitle(info.name)
-                .setMessage("Bekukan aplikasi ini?")
-                .setPositiveButton("Bekukan") { _, _ ->
-                    CoroutineScope(Dispatchers.IO).launch {
-                        AppManager.setAppFrozen(info.packageName, true)
-                        runOnUiThread { HUI.showToast(R.string.msg_freeze, info.name); reload() }
+                .setItems(arrayOf(
+                    if (isFrozen) "Lepaskan (Unfreeze)" else "Bekukan (Freeze)",
+                    "Hapus dari daftar"
+                )) { _, which ->
+                    when (which) {
+                        0 -> {
+                            CoroutineScope(Dispatchers.IO).launch {
+                                AppManager.setAppFrozen(info.packageName, !isFrozen)
+                                runOnUiThread { reload() }
+                            }
+                        }
+                        1 -> {
+                            HailData.removeCheckedApp(info.packageName)
+                            reload()
+                        }
                     }
-                }.setNegativeButton("Batal", null).show()
+                }.show()
             true
         }
         reload()
