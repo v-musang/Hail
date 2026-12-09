@@ -31,12 +31,21 @@ class FreezerActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_freezer)
-        overridePendingTransition(R.anim.scale_in, 0)
         
+        // Animasi masuk (Mengecil/Membesar)
+        overridePendingTransition(R.anim.scale_in, 0)
+
         val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
         setSupportActionBar(toolbar)
+        
+        // PAKSA BACK LANGSUNG KE HOME SCREEN (Anti-Loop)
         toolbar.setNavigationOnClickListener { 
-            goHome() 
+            val startMain = Intent(Intent.ACTION_MAIN)
+            startMain.addCategory(Intent.CATEGORY_HOME)
+            startMain.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+            startActivity(startMain)
+            finish()
+            overridePendingTransition(0, R.anim.scale_out)
         }
 
         subtitle = findViewById(R.id.freezer_subtitle)
@@ -120,25 +129,7 @@ class FreezerActivity : AppCompatActivity() {
         reload()
     }
 
-
-    // Fungsi untuk keluar ke Home Screen HP dan membersihkan stack Hail
-    private fun goHome() {
-        val intent = Intent(Intent.ACTION_MAIN)
-        intent.addCategory(Intent.CATEGORY_HOME)
-        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-        startActivity(intent)
-        finish()
-        overridePendingTransition(0, R.anim.scale_out)
-    }
-
-    // Override tombol Back fisik/gestur HP
-    override fun onBackPressed() {
-        super.onBackPressed()
-        overridePendingTransition(0, R.anim.scale_out)
-    }
-
     private fun reload() {
-        // Hanya ambil yang ada di checkedList (yang sudah di-pin/centang di Hail)
         adapter.items = HailData.checkedList.filter { it.applicationInfo != null }
         adapter.notifyDataSetChanged()
         val total = adapter.items.size
