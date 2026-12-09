@@ -1,40 +1,56 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
     android:background="@drawable/bg_freezer">
 
-    <com.google.android.material.appbar.MaterialToolbar
-        android:id="@+id/toolbar"
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
-        android:background="@android:color/transparent"
-        app:title="Freezer"
-        app:titleTextColor="#FFFFFF"
-        app:navigationIcon="@drawable/ic_back_white"
-        app:menu="@menu/menu_freezer" />
+        android:layout_height="match_parent"
+        android:orientation="vertical">
 
-    <TextView
-        android:id="@+id/freezer_subtitle"
-        android:layout_width="match_parent"
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            android:background="@android:color/transparent"
+            app:navigationIcon="@drawable/ic_back_white"
+            app:title="Freezer"
+            app:titleTextColor="#FFFFFF"
+            app:menu="@menu/menu_freezer" />
+
+        <TextView
+            android:id="@+id/freezer_subtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="20dp"
+            android:paddingBottom="12dp"
+            android:text="Froze 0 app(s)"
+            android:textColor="#E0FFFFFF"
+            android:textSize="14sp" />
+
+        <GridView
+            android:id="@+id/freezer_grid"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:numColumns="4"
+            android:horizontalSpacing="8dp"
+            android:verticalSpacing="12dp"
+            android:padding="16dp"
+            android:clipToPadding="false"
+            android:stretchMode="columnWidth" />
+    </LinearLayout>
+
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fab_freeze_all"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:paddingHorizontal="20dp"
-        android:paddingBottom="12dp"
-        android:text="Froze 0 app(s)"
-        android:textColor="#E0FFFFFF"
-        android:textSize="14sp" />
+        android:layout_gravity="bottom|end"
+        android:layout_margin="24dp"
+        android:src="@drawable/ic_round_frozen"
+        app:backgroundTint="#FFFFFF"
+        app:tint="#1E3A5F" />
 
-    <GridView
-        android:id="@+id/freezer_grid"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:numColumns="3"
-        android:horizontalSpacing="12dp"
-        android:verticalSpacing="16dp"
-        android:padding="16dp"
-        android:clipToPadding="false"
-        android:stretchMode="columnWidth" />
-</LinearLayout>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

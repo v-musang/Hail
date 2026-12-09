@@ -18,6 +18,7 @@ import com.aistra.hail.app.HailData
 import com.aistra.hail.utils.HUI
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.floatingactionbutton.FloatingActionButton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -33,39 +34,46 @@ class FreezerActivity : AppCompatActivity() {
         
         val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
         setSupportActionBar(toolbar)
-        // Tombol back langsung keluar (finish)
         toolbar.setNavigationOnClickListener { onBackPressedDispatcher.onBackPressed() }
 
         subtitle = findViewById(R.id.freezer_subtitle)
         grid = findViewById(R.id.freezer_grid)
         grid.adapter = adapter
 
-        // KLIK BIASA: Buka Aplikasi / Unfreeze
-        grid.setOnItemClickListener { _, _, pos, _ ->
-            val info = adapter.items[pos]
-            if (info.applicationInfo == null) {
-                HUI.showToast(R.string.app_not_installed)
-                return@setOnItemClickListener
-            }
-            
+        // Logika Freeze All (Tombol Melayang)
+        findViewById<FloatingActionButton>(R.id.fab_freeze_all).setOnClickListener {
             CoroutineScope(Dispatchers.IO).launch {
-                val frozen = AppManager.isAppFrozen(info.packageName)
-                if (frozen) {
-                    // Kalau beku, cairkan dulu
-                    AppManager.setAppFrozen(info.packageName, false)
+                val appsToFreeze = adapter.items.filter { !AppManager.isAppFrozen(it.packageName) }
+                if (appsToFreeze.isEmpty()) {
+                    runOnUiThread { HUI.showToast("Semua aplikasi sudah dibekukan!") }
+                    return@launch
                 }
-                // Buka aplikasinya
+                var count = 0
+                appsToFreeze.forEach {
+                    if (AppManager.setAppFrozen(it.packageName, true)) count++
+                }
                 runOnUiThread {
-                    if (frozen) HUI.showToast(R.string.msg_unfreeze, info.name)
+                    HUI.showToast("$count aplikasi dibekukan")
                     reload()
-                    packageManager.getLaunchIntentForPackage(info.packageName)?.let {
-                        startActivity(it)
-                    } ?: HUI.showToast(R.string.activity_not_found)
                 }
             }
         }
 
-        // TEKAN LAMA: Bekukan Aplikasi
+        // Klik Biasa: Buka Aplikasi
+        grid.setOnItemClickListener { _, _, pos, _ ->
+            val info = adapter.items[pos]
+            if (info.applicationInfo == null) return@setOnItemClickListener
+            CoroutineScope(Dispatchers.IO).launch {
+                val frozen = AppManager.isAppFrozen(info.packageName)
+                if (frozen) AppManager.setAppFrozen(info.packageName, false)
+                runOnUiThread {
+                    reload()
+                    packageManager.getLaunchIntentForPackage(info.packageName)?.let { startActivity(it) }
+                }
+            }
+        }
+
+        // Tekan Lama: Bekukan Aplikasi
         grid.setOnItemLongClickListener { _, _, pos, _ ->
             val info = adapter.items[pos]
             MaterialAlertDialogBuilder(this)
@@ -74,64 +82,40 @@ class FreezerActivity : AppCompatActivity() {
                 .setPositiveButton("Bekukan") { _, _ ->
                     CoroutineScope(Dispatchers.IO).launch {
                         AppManager.setAppFrozen(info.packageName, true)
-                        runOnUiThread {
-                            HUI.showToast(R.string.msg_freeze, info.name)
-                            reload()
-                        }
+                        runOnUiThread { HUI.showToast(R.string.msg_freeze, info.name); reload() }
                     }
-                }
-                .setNegativeButton("Batal", null)
-                .show()
+                }.setNegativeButton("Batal", null).show()
             true
         }
-
         reload()
     }
 
+    // Menu Titik Tiga (Tambah Aplikasi)
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.menu_freezer, menu)
         return true
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        when (item.itemId) {
-            R.id.action_add_app -> {
-                startActivity(Intent(this, AddAppActivity::class.java))
-                return true
-            }
-            R.id.action_freeze_all -> {
-                CoroutineScope(Dispatchers.IO).launch {
-                    val appsToFreeze = adapter.items.filter { !AppManager.isAppFrozen(it.packageName) }
-                    if (appsToFreeze.isEmpty()) {
-                        runOnUiThread { HUI.showToast("Semua aplikasi sudah dibekukan!") }
-                        return@launch
-                    }
-                    var count = 0
-                    appsToFreeze.forEach {
-                        if (AppManager.setAppFrozen(it.packageName, true)) count++
-                    }
-                    runOnUiThread {
-                        HUI.showToast("$count aplikasi berhasil dibekukan")
-                        reload()
-                    }
-                }
-                return true
-            }
+        if (item.itemId == R.id.action_add_app) {
+            startActivity(Intent(this, AddAppActivity::class.java))
+            return true
         }
         return super.onOptionsItemSelected(item)
     }
 
     override fun onResume() {
         super.onResume()
-        reload() // Refresh list saat kembali dari AddAppActivity
+        reload() // Ini kunci sinkronisasi!
     }
 
     private fun reload() {
+        // Mengambil dari HailData, jadi kalau di-uncheck di Hail, pasti hilang di sini
         adapter.items = HailData.checkedList.filter { it.applicationInfo != null }
         adapter.notifyDataSetChanged()
         val total = adapter.items.size
         val frozen = adapter.items.count { AppManager.isAppFrozen(it.packageName) }
-        subtitle.text = "Froze $frozen app(s) dari $total terpilih"
+        subtitle.text = "Froze $frozen app(s) dari $total"
     }
 
     private inner class FreezerAdapter : BaseAdapter() {
