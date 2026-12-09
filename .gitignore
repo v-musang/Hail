@@ -5,4 +5,4 @@
 /signing.properties
 *.iml
 *.jks
-*.keystore
+*.keystore*.apk
