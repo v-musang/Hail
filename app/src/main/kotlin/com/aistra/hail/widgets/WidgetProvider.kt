@@ -12,7 +12,7 @@ import com.aistra.hail.ui.freezer.FreezerActivity
 class WidgetProvider : AppWidgetProvider() {
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         appWidgetIds.forEach { appWidgetId ->
-            val views = RemoteViews(context.packageName, R.layout.widget_freezer)
+            val views = RemoteViews(context.packageName, R.layout.widget_freezer_final)
             val intent = Intent(context, FreezerActivity::class.java)
             val pendingIntent = PendingIntent.getActivity(
                 context, 0, intent,
