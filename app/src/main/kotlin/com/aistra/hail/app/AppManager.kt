@@ -24,6 +24,8 @@ object AppManager {
             endsWith(HailData.DISABLE) -> HPackages.isAppDisabled(packageName)
             endsWith(HailData.HIDE) -> HPackages.isAppHidden(packageName)
             endsWith(HailData.SUSPEND) -> HPackages.isAppSuspended(packageName)
+            this == HailData.MODE_DHIZUKU_HIDE_SUSPEND ->
+                HPackages.isAppHidden(packageName) || HPackages.isAppSuspended(packageName)
             else -> HPackages.isAppDisabled(packageName)
                     || HPackages.isAppHidden(packageName)
                     || HPackages.isAppSuspended(packageName)
@@ -60,6 +62,11 @@ object AppManager {
             HailData.MODE_OWNER_SUSPEND -> HPolicy.setAppSuspended(packageName, frozen)
             HailData.MODE_DHIZUKU_HIDE -> HDhizuku.setAppHidden(packageName, frozen)
             HailData.MODE_DHIZUKU_SUSPEND -> HDhizuku.setAppSuspended(packageName, frozen)
+            HailData.MODE_DHIZUKU_HIDE_SUSPEND -> {
+                val hidden = HDhizuku.setAppHidden(packageName, frozen)
+                val suspended = HDhizuku.setAppSuspended(packageName, frozen)
+                hidden || suspended
+            }
             HailData.MODE_SU_STOP -> !frozen || HShell.forceStopApp(packageName)
             HailData.MODE_SU_DISABLE -> HShell.setAppDisabled(packageName, frozen)
             HailData.MODE_SU_HIDE -> HShell.setAppHidden(packageName, frozen)

@@ -42,6 +42,7 @@
         <item>@string/mode_jailbreak_disable</item>
         <item>@string/mode_dhizuku_hide</item>
         <item>@string/mode_dhizuku_suspend</item>
+        <item>@string/mode_dhizuku_hide_suspend</item>
         <item>@string/mode_owner_hide</item>
         <item>@string/mode_owner_suspend</item>
         <item>@string/mode_island_hide</item>
