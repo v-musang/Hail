@@ -50,19 +50,34 @@ class AddAppActivity : AppCompatActivity() {
             }
         }
 
+        // Search ringan pakai Handler (delay 300ms)
         searchView.addTextChangedListener(object : TextWatcher {
+            private var runnable: Runnable? = null
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) { updateList() }
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                runnable?.let { listView.removeCallbacks(it) }
+                runnable = Runnable { updateList() }
+                listView.postDelayed(runnable!!, 300)
+            }
             override fun afterTextChanged(s: Editable?) {}
         })
 
         checkBoxSystem.setOnCheckedChangeListener { _, _ -> updateList() }
 
+        // PERBAIKAN LOGIKA SIMPAN: Hapus yang tidak dicentang, Tambah yang dicentang
         findViewById<Button>(R.id.btn_save).setOnClickListener {
-            val checked = adapter.getCheckedApps()
+            val checkedPkgs = adapter.getCheckedApps()
             CoroutineScope(Dispatchers.IO).launch {
-                checked.forEach {
-                    if (!HailData.isChecked(it.packageName)) HailData.addCheckedApp(it.packageName)
+                // 1. Hapus dari Hail jika tidak dicentang di sini
+                val currentChecked = HailData.checkedList.map { it.packageName }
+                currentChecked.forEach { pkg ->
+                    if (pkg !in checkedPkgs && !pkg.contains("com.aistra.hail")) {
+                        HailData.removeCheckedApp(pkg)
+                    }
+                }
+                // 2. Tambah ke Hail jika dicentang
+                checkedPkgs.forEach {
+                    if (!HailData.isChecked(it)) HailData.addCheckedApp(it)
                 }
                 withContext(Dispatchers.Main) { finish() }
             }
@@ -88,10 +103,13 @@ class AddAppActivity : AppCompatActivity() {
 
         fun updateData(newItems: List<ApplicationInfo>) {
             items = newItems
+            // Simpan status checkbox saat list di-refresh
+            checkedPkgs.clear()
+            items.forEach { if (HailData.isChecked(it.packageName)) checkedPkgs.add(it.packageName) }
             notifyDataSetChanged()
         }
 
-        fun getCheckedApps() = items.filter { it.packageName in checkedPkgs }
+        fun getCheckedApps() = items.filter { it.packageName in checkedPkgs }.map { it.packageName }
 
         override fun getCount() = items.size
         override fun getItem(position: Int): Any = items[position]
@@ -105,7 +123,8 @@ class AddAppActivity : AppCompatActivity() {
             view.findViewById<ImageView>(R.id.app_icon).setImageDrawable(info.loadIcon(packageManager))
             
             val cb = view.findViewById<CheckBox>(R.id.app_checkbox)
-            cb.isChecked = HailData.isChecked(info.packageName) || info.packageName in checkedPkgs
+            cb.setOnCheckedChangeListener(null) // Hapus listener lama
+            cb.isChecked = info.packageName in checkedPkgs
             cb.setOnCheckedChangeListener { _, isChecked ->
                 if (isChecked) checkedPkgs.add(info.packageName) else checkedPkgs.remove(info.packageName)
             }

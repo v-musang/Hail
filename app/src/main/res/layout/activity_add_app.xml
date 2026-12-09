@@ -4,6 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
+    android:paddingTop="32dp"
     android:background="@drawable/bg_freezer">
 
     <com.google.android.material.appbar.MaterialToolbar
@@ -23,7 +24,8 @@
         android:hint="Cari aplikasi..."
         android:padding="12dp"
         android:textColor="#FFFFFF"
-        android:textColorHint="#CCFFFFFF" />
+        android:textColorHint="#CCFFFFFF"
+        android:inputType="text" />
 
     <CheckBox
         android:id="@+id/checkbox_system"
