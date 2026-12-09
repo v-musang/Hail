@@ -155,6 +155,12 @@
             android:name=".widgets.WidgetService"
             android:exported="false"
             android:permission="android.permission.BIND_REMOTEVIEWS" />
+    
+        <activity
+            android:name=".ui.freezer.FreezerActivity"
+            android:exported="true"
+            android:label="Freezer" />
+
     </application>
 
 </manifest>
