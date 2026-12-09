@@ -133,6 +133,16 @@ class FreezerActivity : AppCompatActivity() {
         reload()
     }
 
+
+    override fun onBackPressed() {
+        val startMain = Intent(Intent.ACTION_MAIN)
+        startMain.addCategory(Intent.CATEGORY_HOME)
+        startMain.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+        startActivity(startMain)
+        finish()
+        overridePendingTransition(0, R.anim.scale_out)
+    }
+
     private fun reload() {
         adapter.items = HailData.checkedList.filter { it.applicationInfo != null }
         adapter.notifyDataSetChanged()
