@@ -34,7 +34,9 @@ class FreezerActivity : AppCompatActivity() {
         
         val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
         setSupportActionBar(toolbar)
-        toolbar.setNavigationOnClickListener { onBackPressedDispatcher.onBackPressed() }
+        toolbar.setNavigationOnClickListener { 
+            goHome() 
+        }
 
         subtitle = findViewById(R.id.freezer_subtitle)
         grid = findViewById(R.id.freezer_grid)
@@ -115,6 +117,21 @@ class FreezerActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         reload()
+    }
+
+
+    // Fungsi untuk keluar ke Home Screen HP dan membersihkan stack Hail
+    private fun goHome() {
+        val intent = Intent(Intent.ACTION_MAIN)
+        intent.addCategory(Intent.CATEGORY_HOME)
+        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        startActivity(intent)
+        finish()
+    }
+
+    // Override tombol Back fisik/gestur HP
+    override fun onBackPressed() {
+        goHome()
     }
 
     private fun reload() {
