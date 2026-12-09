@@ -32,7 +32,7 @@ class FreezerActivity : AppCompatActivity() {
         
         val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
         setSupportActionBar(toolbar)
-        toolbar.setNavigationOnClickListener { finish() } // Back langsung keluar
+        toolbar.setNavigationOnClickListener { onBackPressedDispatcher.onBackPressed() } // Back langsung keluar
 
         subtitle = findViewById(R.id.freezer_subtitle)
         grid = findViewById(R.id.freezer_grid)
