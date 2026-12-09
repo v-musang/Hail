@@ -159,7 +159,7 @@
     <string name="state_uninstalled">Uninstalled</string>
     <string name="mode_jailbreak_disable">Jailbreak - Disable</string>
     <string name="mode_dhizuku_hide_suspend">Dhizuku (Hide + Suspend)</string>
-
     <string name="widget_freezer_label">Hail Freezer</string>
     <string name="widget_freezer_desc">Freeze apps dari Hail langsung dari home screen</string>
 <string name="auto_freezer_desc">Aktifkan ini agar aplikasi otomatis dibekukan saat kamu keluar dari aplikasi tersebut.</string>
+</resources>
