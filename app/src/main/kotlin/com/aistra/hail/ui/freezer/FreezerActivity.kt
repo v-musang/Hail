@@ -31,6 +31,7 @@ class FreezerActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_freezer)
+        overridePendingTransition(R.anim.scale_in, 0)
         
         val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
         setSupportActionBar(toolbar)
@@ -127,11 +128,13 @@ class FreezerActivity : AppCompatActivity() {
         intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
         startActivity(intent)
         finish()
+        overridePendingTransition(0, R.anim.scale_out)
     }
 
     // Override tombol Back fisik/gestur HP
     override fun onBackPressed() {
-        goHome()
+        super.onBackPressed()
+        overridePendingTransition(0, R.anim.scale_out)
     }
 
     private fun reload() {
