@@ -52,9 +52,7 @@ class FreezerActivity : AppCompatActivity() {
         grid = findViewById(R.id.freezer_grid)
         grid.adapter = adapter
 
-        findViewById<FloatingActionButton>(R.id.fab_add_app).setOnClickListener {
-            startActivity(Intent(this, AddAppActivity::class.java))
-        }
+        
 
         findViewById<FloatingActionButton>(R.id.fab_freeze_all).setOnClickListener {
             CoroutineScope(Dispatchers.IO).launch {
@@ -153,11 +151,32 @@ class FreezerActivity : AppCompatActivity() {
 
     private inner class FreezerAdapter : BaseAdapter() {
         var items: List<AppInfo> = emptyList()
-        override fun getCount() = items.size
+        override fun getCount() = items.size + 1 // +1 untuk tombol Tambah
         override fun getItem(position: Int): Any = items[position]
         override fun getItemId(position: Int) = position.toLong()
         override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View {
             val v = convertView ?: layoutInflater.inflate(R.layout.item_freezer, parent, false)
+            
+            // Jika posisi terakhir, tampilkan tombol "+"
+            if (position == items.size) {
+                val icon = v.findViewById<ImageView>(R.id.freezer_icon)
+                val name = v.findViewById<TextView>(R.id.freezer_name)
+                val badge = v.findViewById<TextView>(R.id.freezer_badge)
+                
+                // Pakai ikon tambah bawaan Android
+                icon.setImageResource(android.R.drawable.ic_input_add)
+                name.text = "Tambah"
+                badge.visibility = View.GONE
+                v.alpha = 1f
+                
+                // Klik tombol "+" untuk buka AddAppActivity
+                v.setOnClickListener { 
+                    startActivity(Intent(this@FreezerActivity, AddAppActivity::class.java))
+                }
+                return v
+            }
+
+            // Logika normal untuk aplikasi
             val info = items[position]
             val icon = v.findViewById<ImageView>(R.id.freezer_icon)
             val name = v.findViewById<TextView>(R.id.freezer_name)
