@@ -1,25 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#1E3A5F">
+    android:background="@drawable/bg_freezer">
 
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
-        android:background="#1E3A5F"
+        android:background="@android:color/transparent"
+        app:title="Freezer"
         app:titleTextColor="#FFFFFF"
-        xmlns:app="http://schemas.android.com/apk/res-auto" />
+        app:navigationIcon="@drawable/ic_back_white" />
 
     <TextView
         android:id="@+id/freezer_subtitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="16dp"
-        android:text="0 app(s) frozen"
-        android:textColor="#CCFFFFFF"
+        android:paddingHorizontal="20dp"
+        android:paddingBottom="12dp"
+        android:text="Froze 0 app(s)"
+        android:textColor="#E0FFFFFF"
         android:textSize="14sp" />
 
     <GridView
@@ -29,7 +32,8 @@
         android:layout_weight="1"
         android:numColumns="4"
         android:horizontalSpacing="8dp"
-        android:verticalSpacing="8dp"
-        android:padding="8dp"
+        android:verticalSpacing="16dp"
+        android:padding="16dp"
+        android:clipToPadding="false"
         android:stretchMode="columnWidth" />
 </LinearLayout>

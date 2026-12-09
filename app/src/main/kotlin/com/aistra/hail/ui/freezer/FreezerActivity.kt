@@ -27,9 +27,10 @@ class FreezerActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_freezer)
-        setSupportActionBar(findViewById<MaterialToolbar>(R.id.toolbar))
-        supportActionBar?.title = "Freezer"
-        supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        
+        val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
+        setSupportActionBar(toolbar)
+        supportActionBar?.setDisplayShowTitleEnabled(false)
 
         subtitle = findViewById(R.id.freezer_subtitle)
         grid = findViewById(R.id.freezer_grid)
@@ -53,16 +54,12 @@ class FreezerActivity : AppCompatActivity() {
         reload()
     }
 
-    override fun onSupportNavigateUp(): Boolean {
-        onBackPressedDispatcher.onBackPressed(); return true
-    }
-
     private fun reload() {
         adapter.items = HailData.checkedList.filter { it.applicationInfo != null }
         adapter.notifyDataSetChanged()
         val total = adapter.items.size
         val frozen = adapter.items.count { AppManager.isAppFrozen(it.packageName) }
-        subtitle.text = "$frozen / $total app(s) frozen"
+        subtitle.text = "Froze $frozen app(s) dari $total terpilih"
     }
 
     private inner class FreezerAdapter : BaseAdapter() {
@@ -82,11 +79,12 @@ class FreezerActivity : AppCompatActivity() {
             info.applicationInfo?.let {
                 icon.setImageDrawable(it.loadIcon(packageManager))
             } ?: icon.setImageDrawable(packageManager.defaultActivityIcon)
+            
             name.text = info.name
 
             val frozen = AppManager.isAppFrozen(info.packageName)
             badge.visibility = if (frozen) View.VISIBLE else View.GONE
-            v.alpha = if (frozen) 0.6f else 1f
+            v.alpha = if (frozen) 0.6f else 1f // Redupkan jika dibekukan
             return v
         }
     }
