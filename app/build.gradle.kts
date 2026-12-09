@@ -35,7 +35,14 @@ android {
             isShrinkResources = true
             if (!commitSubject.startsWith("[release]")) versionNameSuffix = "-g$commitHash"
             signingConfig = if (signingProps.exists()) {
-                val props = `java.util`.Properties().apply { load(signingProps.reader()) }
+                val props = `java.util`.Properties().apply { load(signingProps.reader()) 
+        isMinifyEnabled = true
+        isShrinkResources = true
+        proguardFiles(
+            getDefaultProguardFile("proguard-android-optimize.txt"),
+            "proguard-rules.pro"
+        )
+}
                 signingConfigs.create("release") {
                     storeFile = file(props.getProperty("storeFile"))
                     storePassword = props.getProperty("storePassword")
