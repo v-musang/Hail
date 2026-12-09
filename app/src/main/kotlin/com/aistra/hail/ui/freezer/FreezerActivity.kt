@@ -94,9 +94,29 @@ class FreezerActivity : AppCompatActivity() {
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        if (item.itemId == R.id.action_add_app) {
-            startActivity(Intent(this, AddAppActivity::class.java))
-            return true
+        when (item.itemId) {
+            R.id.action_add_app -> {
+                startActivity(Intent(this, AddAppActivity::class.java))
+                return true
+            }
+            R.id.action_freeze_all -> {
+                CoroutineScope(Dispatchers.IO).launch {
+                    val appsToFreeze = adapter.items.filter { !AppManager.isAppFrozen(it.packageName) }
+                    if (appsToFreeze.isEmpty()) {
+                        runOnUiThread { HUI.showToast("Semua aplikasi sudah dibekukan!") }
+                        return@launch
+                    }
+                    var count = 0
+                    appsToFreeze.forEach {
+                        if (AppManager.setAppFrozen(it.packageName, true)) count++
+                    }
+                    runOnUiThread {
+                        HUI.showToast("$count aplikasi berhasil dibekukan")
+                        reload()
+                    }
+                }
+                return true
+            }
         }
         return super.onOptionsItemSelected(item)
     }
