@@ -39,14 +39,7 @@ class FreezerActivity : AppCompatActivity() {
         setSupportActionBar(toolbar)
         
         // PAKSA BACK LANGSUNG KE HOME SCREEN (Anti-Loop)
-        toolbar.setNavigationOnClickListener { 
-            val startMain = Intent(Intent.ACTION_MAIN)
-            startMain.addCategory(Intent.CATEGORY_HOME)
-            startMain.flags = Intent.FLAG_ACTIVITY_NEW_TASK
-            startActivity(startMain)
-            finish()
-            overridePendingTransition(0, R.anim.scale_out)
-        }
+        toolbar.setNavigationOnClickListener { goHome() }
 
         subtitle = findViewById(R.id.freezer_subtitle)
         grid = findViewById(R.id.freezer_grid)
@@ -132,13 +125,20 @@ class FreezerActivity : AppCompatActivity() {
     }
 
 
-    override fun onBackPressed() {
-        val startMain = Intent(Intent.ACTION_MAIN)
-        startMain.addCategory(Intent.CATEGORY_HOME)
-        startMain.flags = Intent.FLAG_ACTIVITY_NEW_TASK
-        startActivity(startMain)
-        finish()
+    
+
+
+    private fun goHome() {
+        val intent = Intent(Intent.ACTION_MAIN)
+        intent.addCategory(Intent.CATEGORY_HOME)
+        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        startActivity(intent)
+        finishAffinity()
         overridePendingTransition(0, R.anim.scale_out)
+    }
+
+    override fun onBackPressed() {
+        goHome()
     }
 
     private fun reload() {
