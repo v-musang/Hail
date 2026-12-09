@@ -124,12 +124,13 @@ class FreezerActivity : AppCompatActivity() {
         reload()
     }
 
+    
+
+
     private fun goHome() {
-        val intent = Intent(Intent.ACTION_MAIN)
-        intent.addCategory(Intent.CATEGORY_HOME)
-        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-        startActivity(intent)
-        finishAffinity()
+        // Panggil finish() biasa. Ini akan menghapus layar Freezer dari tumpukan,
+        // dan otomatis mengembalikan kamu ke layar Hail sebelumnya (Tab Beranda/Daftar).
+        finish()
         overridePendingTransition(0, R.anim.scale_out)
     }
 
