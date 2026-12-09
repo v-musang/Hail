@@ -26,29 +26,32 @@ import kotlinx.coroutines.launch
 class FreezerActivity : AppCompatActivity() {
     private lateinit var grid: GridView
     private lateinit var subtitle: TextView
-    private val adapter = FreezerAdapter()
+    private val adapter by lazy { FreezerAdapter() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_freezer)
-        
-        // Animasi masuk (Mengecil/Membesar)
         overridePendingTransition(R.anim.scale_in, 0)
 
         val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
         setSupportActionBar(toolbar)
-
-        // FIX ANDROID 13+: Pakai OnBackPressedCallback
+        
         onBackPressedDispatcher.addCallback(this, object : androidx.activity.OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() {
-                goHome()
-            }
+            override fun handleOnBackPressed() { goHome() }
         })
         toolbar.setNavigationOnClickListener { goHome() }
 
-        
-        // PAKSA BACK LANGSUNG KE HOME SCREEN (Anti-Loop)
-        
+        subtitle = findViewById(R.id.freezer_subtitle)
+        grid = findViewById(R.id.freezer_grid)
+        grid.adapter = adapter
+
+        findViewById<FloatingActionButton>(R.id.fab_freeze_all).setOnClickListener {
+            CoroutineScope(Dispatchers.IO).launch {
+                val appsToFreeze = adapter.items.filter { !AppManager.isAppFrozen(it.packageName) }
+                if (appsToFreeze.isEmpty()) {
+                    runOnUiThread { HUI.showToast("Semua aplikasi sudah dibekukan!") }
+                    return@launch
+                }
                 var count = 0
                 appsToFreeze.forEach {
                     if (AppManager.setAppFrozen(it.packageName, true)) count++
@@ -61,35 +64,25 @@ class FreezerActivity : AppCompatActivity() {
         }
 
         grid.setOnItemClickListener { _, _, pos, _ ->
-            // Cek apakah item yang diklik adalah string "ADD_BUTTON" (tombol +)
-            val item = adapter.getItem(pos)
-            if (item == "ADD_BUTTON") {
+            val pkg = adapter.getPackageNameAt(pos)
+            if (pkg == null) {
                 startActivity(Intent(this, AddAppActivity::class.java))
                 return@setOnItemClickListener
             }
-            
-            // Jika bukan tombol +, maka itu AppInfo (aplikasi)
-            val info = item as com.aistra.hail.app.AppInfo
-            if (info.applicationInfo == null) return@setOnItemClickListener
-            
             CoroutineScope(Dispatchers.IO).launch {
-                val frozen = AppManager.isAppFrozen(info.packageName)
-                if (frozen) AppManager.setAppFrozen(info.packageName, false)
+                val frozen = AppManager.isAppFrozen(pkg)
+                if (frozen) AppManager.setAppFrozen(pkg, false)
                 runOnUiThread {
                     reload()
-                    packageManager.getLaunchIntentForPackage(info.packageName)?.let { startActivity(it) }
+                    packageManager.getLaunchIntentForPackage(pkg)?.let { startActivity(it) }
                 }
-            }
-        }
             }
         }
 
         grid.setOnItemLongClickListener { _, _, pos, _ ->
-            val item = adapter.getItem(pos)
-            if (item == "ADD_BUTTON") return@setOnItemLongClickListener true
-            
-            val info = item as com.aistra.hail.app.AppInfo
-            val isFrozen = AppManager.isAppFrozen(info.packageName)
+            val pkg = adapter.getPackageNameAt(pos) ?: return@setOnItemLongClickListener true
+            val info = adapter.items[pos]
+            val isFrozen = AppManager.isAppFrozen(pkg)
             
             MaterialAlertDialogBuilder(this)
                 .setTitle(info.name)
@@ -98,23 +91,12 @@ class FreezerActivity : AppCompatActivity() {
                     "Hapus dari daftar"
                 )) { _, which ->
                     when (which) {
-                        0 -> {
-                            CoroutineScope(Dispatchers.IO).launch {
-                                AppManager.setAppFrozen(info.packageName, !isFrozen)
-                                runOnUiThread { reload() }
-                            }
+                        0 -> CoroutineScope(Dispatchers.IO).launch {
+                            AppManager.setAppFrozen(pkg, !isFrozen)
+                            runOnUiThread { reload() }
                         }
                         1 -> {
-                            HailData.removeCheckedApp(info.packageName)
-                            reload()
-                        }
-                    }
-                }.show()
-            true
-        }
-                        }
-                        1 -> {
-                            HailData.removeCheckedApp(info.packageName)
+                            HailData.removeCheckedApp(pkg)
                             reload()
                         }
                     }
@@ -142,15 +124,6 @@ class FreezerActivity : AppCompatActivity() {
         reload()
     }
 
-
-    
-
-
-    
-
-    
-
-
     private fun goHome() {
         val intent = Intent(Intent.ACTION_MAIN)
         intent.addCategory(Intent.CATEGORY_HOME)
@@ -170,36 +143,33 @@ class FreezerActivity : AppCompatActivity() {
 
     private inner class FreezerAdapter : BaseAdapter() {
         var items: List<AppInfo> = emptyList()
-        override fun getCount() = items.size + 1 // +1 untuk tombol Tambah
-        override fun getItem(position: Int): Any = items[position]
+        
+        override fun getCount() = items.size + 1 
+        
+        override fun getItem(position: Int): Any = if (position < items.size) items[position] else "ADD_BUTTON"
+        
         override fun getItemId(position: Int) = position.toLong()
+
+        fun getPackageNameAt(position: Int): String? {
+            if (position < items.size) return items[position].packageName
+            return null
+        }
+        
         override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View {
             val v = convertView ?: layoutInflater.inflate(R.layout.item_freezer, parent, false)
+            val icon = v.findViewById<ImageView>(R.id.freezer_icon)
+            val name = v.findViewById<TextView>(R.id.freezer_name)
+            val badge = v.findViewById<TextView>(R.id.freezer_badge)
             
-            // Jika posisi terakhir, tampilkan tombol "+"
             if (position == items.size) {
-                val icon = v.findViewById<ImageView>(R.id.freezer_icon)
-                val name = v.findViewById<TextView>(R.id.freezer_name)
-                val badge = v.findViewById<TextView>(R.id.freezer_badge)
-                
-                // Pakai ikon tambah bawaan Android
                 icon.setImageResource(android.R.drawable.ic_input_add)
                 name.text = "Tambah"
                 badge.visibility = View.GONE
                 v.alpha = 1f
-                
-                // Klik tombol "+" untuk buka AddAppActivity
-                v.setOnClickListener { 
-                    startActivity(Intent(this@FreezerActivity, AddAppActivity::class.java))
-                }
                 return v
             }
 
-            // Logika normal untuk aplikasi
             val info = items[position]
-            val icon = v.findViewById<ImageView>(R.id.freezer_icon)
-            val name = v.findViewById<TextView>(R.id.freezer_name)
-            val badge = v.findViewById<TextView>(R.id.freezer_badge)
             info.applicationInfo?.let { icon.setImageDrawable(it.loadIcon(packageManager)) }
             name.text = info.name
             val frozen = AppManager.isAppFrozen(info.packageName)
