@@ -11,7 +11,6 @@ import androidx.viewpager2.adapter.FragmentStateAdapter
 import com.aistra.hail.R
 import com.aistra.hail.app.AppManager
 import com.aistra.hail.app.HailData
-import com.aistra.hail.utils.HShortcuts
 import com.aistra.hail.utils.HUI
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.floatingactionbutton.FloatingActionButton
@@ -74,10 +73,6 @@ class FreezerActivity : AppCompatActivity() {
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        if (item.itemId == R.id.action_pin_home) {
-            HShortcuts.addFreezerShortcut()
-            HUI.showToast("Pintasan Freezer ditambahkan ke Home Screen!")
-            return true
         }
         if (item.itemId == R.id.action_add_app) {
             startActivity(Intent(this, AddAppActivity::class.java))
