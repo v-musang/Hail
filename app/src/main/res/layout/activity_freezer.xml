@@ -9,46 +9,34 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
-        android:paddingHorizontal="16dp"
         android:paddingTop="32dp">
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
+            android:layout_marginHorizontal="16dp"
             android:background="@android:color/transparent"
             app:navigationIcon="@drawable/ic_back_white"
             app:title="Freezer"
             app:titleTextColor="#FFFFFF"
             app:menu="@menu/menu_freezer" />
 
-        <TextView
-            android:id="@+id/freezer_subtitle"
+        <com.google.android.material.tabs.TabLayout
+            android:id="@+id/tab_layout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingBottom="16dp"
-            android:text="Froze 0 app(s)"
-            android:textColor="#E0FFFFFF"
-            android:textSize="13sp" />
+            android:background="@android:color/transparent"
+            app:tabTextColor="#80FFFFFF"
+            app:tabSelectedTextColor="#FFFFFF"
+            app:tabIndicatorColor="#FFFFFF" />
 
-        <ScrollView
+        <androidx.viewpager2.widget.ViewPager2
+            android:id="@+id/view_pager"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1"
-            android:fillViewport="true">
+            android:layout_weight="1" />
 
-            <!-- Dibatasi 380dp (kurang lebih 4 baris) -->
-            <GridView
-                android:id="@+id/freezer_grid"
-                android:layout_width="match_parent"
-                android:layout_height="380dp"
-                android:layout_gravity="center"
-                android:numColumns="4"
-                android:horizontalSpacing="12dp"
-                android:verticalSpacing="16dp"
-                android:clipToPadding="false"
-                android:stretchMode="columnWidth" />
-        </ScrollView>
     </LinearLayout>
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton
