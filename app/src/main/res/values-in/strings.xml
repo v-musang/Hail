@@ -156,5 +156,5 @@
     <string name="state_suspended">Ditangguhkan</string>
     <string name="state_uninstalled">Dihapus</string>
     <string name="mode_jailbreak_disable">Jailbreak - Nonaktifkan</string>
-    <string name="mode_dhizuku_hide_suspend">Dhizuku (Sembunyikan + Tangguhkan)</string>
+    <string name="mode_dhizuku_hide_suspend">Freezer (No Root)</string>
 </resources>
