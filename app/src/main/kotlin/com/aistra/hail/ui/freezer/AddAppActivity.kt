@@ -107,23 +107,21 @@ class AddAppActivity : AppCompatActivity() {
             view.findViewById<TextView>(R.id.app_name).text = info.loadLabel(packageManager)
             view.findViewById<ImageView>(R.id.app_icon).setImageDrawable(info.loadIcon(packageManager))
 
-            // Logika Pewarnaan berdasarkan folder path
+            // Logika Pewarnaan berdasarkan ApplicationInfo API
             val colorView = view.findViewById<View>(R.id.color_indicator)
+            val flags = info.flags
             val sourceDir = info.sourceDir ?: ""
+            val isSystemFlag = (flags and ApplicationInfo.FLAG_SYSTEM) != 0
+            val isUpdatedSystemFlag = (flags and ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) != 0
+            
             when {
-                // Merah (Priv-App)
-                sourceDir.contains("/system/priv-app/") ||
-                sourceDir.contains("/system_ext/priv-app/") ||
-                sourceDir.contains("/product/priv-app/") ||
-                sourceDir.contains("/vendor/priv-app/") -> colorView.setBackgroundColor(0xFFFF0000.toInt())
+                // Merah: Priv-App
+                isSystemFlag && sourceDir.contains("/priv-app/") -> colorView.setBackgroundColor(0xFFFF0000.toInt())
                 
-                // Kuning (System biasa)
-                sourceDir.contains("/system/app/") ||
-                sourceDir.contains("/system_ext/app/") ||
-                sourceDir.contains("/product/app/") ||
-                sourceDir.contains("/vendor/app/") -> colorView.setBackgroundColor(0xFFFFD700.toInt())
+                // Kuning: System App
+                isSystemFlag || isUpdatedSystemFlag -> colorView.setBackgroundColor(0xFFFFD700.toInt())
                 
-                // Hijau (User)
+                // Hijau: User App
                 else -> colorView.setBackgroundColor(0xFF00FF00.toInt())
             }
 
