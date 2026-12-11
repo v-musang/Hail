@@ -3,6 +3,11 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
     
     <item
+        android:id="@+id/action_mode_kerja"
+        android:title="Mode Kerja (Siaga)"
+        app:showAsAction="never" />
+        
+    <item
         android:id="@+id/action_diagnosa"
         android:title="Diagnosa Path App"
         app:showAsAction="never" />
