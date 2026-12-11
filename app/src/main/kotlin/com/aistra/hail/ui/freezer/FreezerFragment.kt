@@ -112,7 +112,7 @@ class FreezerFragment(private val isSystem: Boolean) : Fragment() {
                 badge.visibility = View.GONE
                 v.alpha = 1f
                 v.setOnClickListener {
-                    startActivity(Intent(requireContext(), AddAppActivity::class.java))
+                    startActivity(Intent(requireContext(), AddAppActivity::class.java).putExtra("isSystem", isSystem))
                 }
                 return v
             }

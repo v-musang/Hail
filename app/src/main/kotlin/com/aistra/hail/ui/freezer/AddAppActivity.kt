@@ -18,6 +18,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 class AddAppActivity : AppCompatActivity() {
+    private var isSystemMode = false
     private var allApps: List<ApplicationInfo> = emptyList()
     private var filteredApps: List<ApplicationInfo> = emptyList()
     private lateinit var adapter: AppAdapter
@@ -26,6 +27,7 @@ class AddAppActivity : AppCompatActivity() {
     private lateinit var listView: ListView
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        isSystemMode = intent.getBooleanExtra("isSystem", false)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_add_app)
         
@@ -36,7 +38,7 @@ class AddAppActivity : AppCompatActivity() {
         toolbar.setNavigationOnClickListener { finish() }
 
         searchView = findViewById(R.id.search_app)
-        checkBoxSystem = findViewById(R.id.checkbox_system)
+        
         listView = findViewById(R.id.app_list)
 
         adapter = AppAdapter()
@@ -62,7 +64,7 @@ class AddAppActivity : AppCompatActivity() {
             override fun afterTextChanged(s: Editable?) {}
         })
 
-        checkBoxSystem.setOnCheckedChangeListener { _, _ -> updateList() }
+        
 
         // PERBAIKAN LOGIKA SIMPAN: Hapus yang tidak dicentang, Tambah yang dicentang
         findViewById<Button>(R.id.btn_save).setOnClickListener {
@@ -86,11 +88,10 @@ class AddAppActivity : AppCompatActivity() {
 
     private fun updateList() {
         val query = searchView.text.toString().lowercase()
-        val showSystem = checkBoxSystem.isChecked
-        
         filteredApps = allApps.filter { app ->
-            val isSystem = (app.flags and ApplicationInfo.FLAG_SYSTEM) != 0
-            val matchesSystem = if (showSystem) true else !isSystem
+            val isSys = (app.flags and ApplicationInfo.FLAG_SYSTEM) != 0 ||
+                        (app.flags and ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) != 0
+            val matchesSystem = if (isSystemMode) isSys else !isSys
             val matchesQuery = app.loadLabel(packageManager).toString().lowercase().contains(query) || app.packageName.contains(query)
             matchesSystem && matchesQuery
         }

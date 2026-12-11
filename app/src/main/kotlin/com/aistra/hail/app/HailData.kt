@@ -239,4 +239,8 @@ object HailData {
     fun changeAppsSort(sort: String) = sp.edit { putString(SORT_BY, sort) }
 
     fun changeAppsFilter(filter: String, enabled: Boolean) = sp.edit { putBoolean(filter, enabled) }
+
+    fun changeWorkingMode(mode: String) {
+        sp.edit().putString(WORKING_MODE, mode).apply()
+    }
 }

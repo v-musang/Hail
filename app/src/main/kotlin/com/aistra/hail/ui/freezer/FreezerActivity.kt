@@ -74,7 +74,7 @@ class FreezerActivity : AppCompatActivity() {
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         if (item.itemId == R.id.action_settings) {
-            startActivity(Intent(this, com.aistra.hail.ui.settings.SettingsFragment::class.java))
+            showModeDialog()
             return true
         }
         if (item.itemId == R.id.action_add_app) {
@@ -82,6 +82,24 @@ class FreezerActivity : AppCompatActivity() {
             return true
         }
         return super.onOptionsItemSelected(item)
+    }
+
+    
+    private fun showModeDialog() {
+        val modes = arrayOf("Freezer (No Root)", "Shizuku (Paksa Berhenti)", "Root (Paksa Berhenti)")
+        val values = arrayOf("dhizuku_hide_suspend", "shizuku_stop", "su_stop")
+        val currentMode = com.aistra.hail.app.HailData.workingMode
+        val checkedItem = values.indexOf(currentMode).coerceAtLeast(0)
+        
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+            .setTitle("Pilih Mode Kerja")
+            .setSingleChoiceItems(modes, checkedItem) { dialog, which ->
+                com.aistra.hail.app.HailData.changeWorkingMode(values[which])
+                HUI.showToast("Mode kerja diubah ke: ${modes[which]}")
+                dialog.dismiss()
+            }
+            .setNegativeButton("Batal", null)
+            .show()
     }
 
     private fun goHome() {

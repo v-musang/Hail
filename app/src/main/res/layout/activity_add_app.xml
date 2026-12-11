@@ -27,13 +27,7 @@
         android:textColorHint="#CCFFFFFF"
         android:inputType="text" />
 
-    <CheckBox
-        android:id="@+id/checkbox_system"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="16dp"
-        android:text="Tampilkan Aplikasi Sistem"
-        android:textColor="#FFFFFF" />
+    
 
     <ListView
         android:id="@+id/app_list"
