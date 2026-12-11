@@ -132,7 +132,9 @@ class FreezerFragment(private val isSystem: Boolean) : Fragment() {
 
             when {
                 // Merah: Priv-App (System + di folder priv-app)
-                isSystemFlag && sourceDir.contains("/priv-app/") -> colorBar.setBackgroundColor(0xFFFF0000.toInt())
+                // ATAU System + Updated System (misal Poco Launcher yang di-update lewat GetApps)
+                (isSystemFlag && sourceDir.contains("/priv-app/")) ||
+                (isSystemFlag && isUpdatedSystemFlag) -> colorBar.setBackgroundColor(0xFFFF0000.toInt())
                 
                 // Kuning: System App
                 isSystemFlag || isUpdatedSystemFlag -> colorBar.setBackgroundColor(0xFFFFD700.toInt())

@@ -24,12 +24,14 @@ class AddAppActivity : AppCompatActivity() {
     private lateinit var searchView: EditText
     private lateinit var listView: ListView
     private var isSystemMode = false
+    private var isAllMode = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_add_app)
         
         isSystemMode = intent.getBooleanExtra("isSystem", false)
+        isAllMode = intent.getBooleanExtra("all", false)
 
         val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
         setSupportActionBar(toolbar)
@@ -76,7 +78,7 @@ class AddAppActivity : AppCompatActivity() {
         filteredApps = allApps.filter { app ->
             val isSys = (app.flags and ApplicationInfo.FLAG_SYSTEM) != 0 ||
                         (app.flags and ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) != 0
-            val matchesSystem = if (isSystemMode) isSys else !isSys
+            val matchesSystem = if (isAllMode) true else if (isSystemMode) isSys else !isSys
             val matchesQuery = app.loadLabel(packageManager).toString().lowercase().contains(query) || app.packageName.contains(query)
             matchesSystem && matchesQuery
         }

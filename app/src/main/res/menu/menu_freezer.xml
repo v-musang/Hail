@@ -4,17 +4,12 @@
     
     <item
         android:id="@+id/action_mode_kerja"
-        android:title="Mode Kerja (Siaga)"
-        app:showAsAction="never" />
-        
-    <item
-        android:id="@+id/action_diagnosa"
-        android:title="Diagnosa Path App"
+        android:title="Mode Kerja"
         app:showAsAction="never" />
         
     <item
         android:id="@+id/action_add_app"
-        android:title="Tambah Aplikasi"
+        android:title="Tambah Aplikasi (Semua)"
         app:showAsAction="never" />
         
 </menu>
