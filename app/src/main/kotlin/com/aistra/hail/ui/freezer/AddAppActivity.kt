@@ -18,19 +18,19 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 class AddAppActivity : AppCompatActivity() {
-    private var isSystemMode = false
     private var allApps: List<ApplicationInfo> = emptyList()
     private var filteredApps: List<ApplicationInfo> = emptyList()
     private lateinit var adapter: AppAdapter
     private lateinit var searchView: EditText
-    private lateinit var checkBoxSystem: CheckBox
     private lateinit var listView: ListView
+    private var isSystemMode = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        isSystemMode = intent.getBooleanExtra("isSystem", false)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_add_app)
         
+        isSystemMode = intent.getBooleanExtra("isSystem", false)
+
         val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
         setSupportActionBar(toolbar)
         supportActionBar?.title = "Pilih Aplikasi"
@@ -38,21 +38,16 @@ class AddAppActivity : AppCompatActivity() {
         toolbar.setNavigationOnClickListener { finish() }
 
         searchView = findViewById(R.id.search_app)
-        
         listView = findViewById(R.id.app_list)
 
         adapter = AppAdapter()
         listView.adapter = adapter
 
-        // Load data di background
         CoroutineScope(Dispatchers.IO).launch {
             allApps = HPackages.getInstalledApplications().sortedBy { it.loadLabel(packageManager).toString().lowercase() }
-            withContext(Dispatchers.Main) {
-                updateList()
-            }
+            withContext(Dispatchers.Main) { updateList() }
         }
 
-        // Search ringan pakai Handler (delay 300ms)
         searchView.addTextChangedListener(object : TextWatcher {
             private var runnable: Runnable? = null
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
@@ -64,13 +59,9 @@ class AddAppActivity : AppCompatActivity() {
             override fun afterTextChanged(s: Editable?) {}
         })
 
-        
-
-        // PERBAIKAN LOGIKA SIMPAN: Hapus yang tidak dicentang, Tambah yang dicentang
         findViewById<Button>(R.id.btn_save).setOnClickListener {
             val checkedPkgs = adapter.getCheckedApps()
             CoroutineScope(Dispatchers.IO).launch {
-                // HANYA TAMBAH yang dicentang, JANGAN hapus yang sudah ada
                 checkedPkgs.forEach {
                     if (!HailData.isChecked(it)) HailData.addCheckedApp(it)
                 }
@@ -81,6 +72,7 @@ class AddAppActivity : AppCompatActivity() {
 
     private fun updateList() {
         val query = searchView.text.toString().lowercase()
+        
         filteredApps = allApps.filter { app ->
             val isSys = (app.flags and ApplicationInfo.FLAG_SYSTEM) != 0 ||
                         (app.flags and ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) != 0
@@ -97,7 +89,6 @@ class AddAppActivity : AppCompatActivity() {
 
         fun updateData(newItems: List<ApplicationInfo>) {
             items = newItems
-            // Simpan status checkbox saat list di-refresh
             checkedPkgs.clear()
             items.forEach { if (HailData.isChecked(it.packageName)) checkedPkgs.add(it.packageName) }
             notifyDataSetChanged()
@@ -112,26 +103,32 @@ class AddAppActivity : AppCompatActivity() {
         override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View {
             val view = convertView ?: layoutInflater.inflate(R.layout.item_add_app, parent, false)
             val info = items[position]
-            
+
             view.findViewById<TextView>(R.id.app_name).text = info.loadLabel(packageManager)
             view.findViewById<ImageView>(R.id.app_icon).setImageDrawable(info.loadIcon(packageManager))
-            
-            // Logika Pewarnaan
+
+            // Logika Pewarnaan berdasarkan folder path
             val colorView = view.findViewById<View>(R.id.color_indicator)
-            val flags = info.flags
-            val isPriv = (flags and ApplicationInfo.FLAG_SYSTEM) != 0 && 
-                         (info.sourceDir?.contains("/priv-app/") == true)
-            val isSys = (flags and ApplicationInfo.FLAG_SYSTEM) != 0 || 
-                        (flags and ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) != 0
-            
+            val sourceDir = info.sourceDir ?: ""
             when {
-                isPriv -> colorView.setBackgroundColor(0xFFFF0000.toInt()) // Merah (Priv)
-                isSys -> colorView.setBackgroundColor(0xFFFFD700.toInt())  // Kuning (System)
-                else -> colorView.setBackgroundColor(0xFF00FF00.toInt())   // Hijau (User)
+                // Merah (Priv-App)
+                sourceDir.contains("/system/priv-app/") ||
+                sourceDir.contains("/system_ext/priv-app/") ||
+                sourceDir.contains("/product/priv-app/") ||
+                sourceDir.contains("/vendor/priv-app/") -> colorView.setBackgroundColor(0xFFFF0000.toInt())
+                
+                // Kuning (System biasa)
+                sourceDir.contains("/system/app/") ||
+                sourceDir.contains("/system_ext/app/") ||
+                sourceDir.contains("/product/app/") ||
+                sourceDir.contains("/vendor/app/") -> colorView.setBackgroundColor(0xFFFFD700.toInt())
+                
+                // Hijau (User)
+                else -> colorView.setBackgroundColor(0xFF00FF00.toInt())
             }
-            
+
             val cb = view.findViewById<CheckBox>(R.id.app_checkbox)
-            cb.setOnCheckedChangeListener(null) // Hapus listener lama
+            cb.setOnCheckedChangeListener(null)
             cb.isChecked = info.packageName in checkedPkgs
             cb.setOnCheckedChangeListener { _, isChecked ->
                 if (isChecked) checkedPkgs.add(info.packageName) else checkedPkgs.remove(info.packageName)
