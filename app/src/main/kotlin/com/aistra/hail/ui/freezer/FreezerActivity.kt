@@ -73,40 +73,33 @@ class FreezerActivity : AppCompatActivity() {
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        if (item.itemId == R.id.action_settings) {
-            showModeDialog()
-            return true
-        }
-        if (item.itemId == R.id.action_diagnosa) {
-            showDiagnosaDialog()
-            return true
-        }
-        if (item.itemId == R.id.action_mode_kerja) {
-            showModeDialog()
-            return true
-        }
-        if (item.itemId == R.id.action_diagnosa) {
-            showDiagnosaDialog()
-            return true
-        }
-        if (item.itemId == R.id.action_add_app) {
-            startActivity(Intent(this, AddAppActivity::class.java))
-            return true
+        when (item.itemId) {
+            R.id.action_mode_kerja -> {
+                showModeDialog()
+                return true
+            }
+            R.id.action_diagnosa -> {
+                showDiagnosaDialog()
+                return true
+            }
+            R.id.action_add_app -> {
+                startActivity(Intent(this, AddAppActivity::class.java))
+                return true
+            }
         }
         return super.onOptionsItemSelected(item)
     }
 
-    
     private fun showModeDialog() {
-        val modes = arrayOf("Freezer (No Root)", "Shizuku (Paksa Berhenti)", "Root (Paksa Berhenti)")
-        val values = arrayOf("dhizuku_hide_suspend", "shizuku_stop", "su_stop")
-        val currentMode = com.aistra.hail.app.HailData.workingMode
+        val modes = arrayOf("Siaga", "Freezer (No Root)", "Shizuku (Paksa Berhenti)", "Root (Paksa Berhenti)")
+        val values = arrayOf("default", "dhizuku_hide_suspend", "shizuku_stop", "su_stop")
+        val currentMode = HailData.workingMode
         val checkedItem = values.indexOf(currentMode).coerceAtLeast(0)
-        
+
         com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
             .setTitle("Pilih Mode Kerja")
             .setSingleChoiceItems(modes, checkedItem) { dialog, which ->
-                com.aistra.hail.app.HailData.changeWorkingMode(values[which])
+                HailData.changeWorkingMode(values[which])
                 HUI.showToast("Mode kerja diubah ke: ${modes[which]}")
                 dialog.dismiss()
             }
@@ -114,43 +107,8 @@ class FreezerActivity : AppCompatActivity() {
             .show()
     }
 
-    
-    
-        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-            .setTitle("Diagnosa Path (15 Pertama)")
-            .setMessage(sb.toString())
-            .setPositiveButton("Tutup", null)
-            .show()
-    }
-
-    
-    private fun showModeDialog() {
-        // Baca mode kerja dari HailData (sinkron dengan Pengaturan Hail)
-        val currentMode = com.aistra.hail.app.HailData.workingMode
-        val modeName = when (currentMode) {
-            "dhizuku_hide_suspend" -> "Freezer (No Root)"
-            "shizuku_stop" -> "Shizuku - Paksa Berhenti"
-            "su_stop" -> "Root - Paksa Berhenti"
-            else -> "Siaga"
-        }
-        // Tampilkan pop-up pilihan (sama seperti di Hail)
-        val modes = arrayOf("Siaga", "Freezer (No Root)", "Shizuku - Paksa Berhenti", "Root - Paksa Berhenti")
-        val values = arrayOf("default", "dhizuku_hide_suspend", "shizuku_stop", "su_stop")
-        val checked = values.indexOf(currentMode).coerceAtLeast(0)
-        
-        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-            .setTitle("Pilih Mode Kerja (Saat ini: $modeName)")
-            .setSingleChoiceItems(modes, checked) { dialog, which ->
-                com.aistra.hail.app.HailData.changeWorkingMode(values[which])
-                HUI.showToast("Mode diubah ke: ${modes[which]}")
-                dialog.dismiss()
-            }
-            .setNegativeButton("Batal", null)
-            .show()
-    }
-
     private fun showDiagnosaDialog() {
-        val apps = com.aistra.hail.app.HailData.checkedList.filter { it.applicationInfo != null }
+        val apps = HailData.checkedList.filter { it.applicationInfo != null }
         val sb = StringBuilder()
         apps.take(15).forEach {
             val info = it.applicationInfo!!
