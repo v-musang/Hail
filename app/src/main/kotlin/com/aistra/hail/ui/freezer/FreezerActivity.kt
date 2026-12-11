@@ -77,6 +77,10 @@ class FreezerActivity : AppCompatActivity() {
             showModeDialog()
             return true
         }
+        if (item.itemId == R.id.action_diagnosa) {
+            showDiagnosaDialog()
+            return true
+        }
         if (item.itemId == R.id.action_add_app) {
             startActivity(Intent(this, AddAppActivity::class.java))
             return true
@@ -99,6 +103,22 @@ class FreezerActivity : AppCompatActivity() {
                 dialog.dismiss()
             }
             .setNegativeButton("Batal", null)
+            .show()
+    }
+
+    
+    private fun showDiagnosaDialog() {
+        val apps = com.aistra.hail.app.HailData.checkedList.filter { it.applicationInfo != null }
+        val sb = StringBuilder()
+        apps.take(15).forEach {
+            val info = it.applicationInfo!!
+            val src = info.sourceDir ?: "unknown"
+            sb.append("${it.name}\nPath: $src\n\n")
+        }
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+            .setTitle("Diagnosa Path (15 Pertama)")
+            .setMessage(sb.toString())
+            .setPositiveButton("Tutup", null)
             .show()
     }
 
