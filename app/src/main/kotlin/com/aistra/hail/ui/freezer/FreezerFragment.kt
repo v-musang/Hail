@@ -1,5 +1,6 @@
 package com.aistra.hail.ui.freezer
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -38,6 +39,31 @@ class FreezerFragment(private val isSystem: Boolean) : Fragment() {
                 }
             }
         }
+
+        // Tekan Lama untuk Bekukan/Hapus
+        grid.setOnItemLongClickListener { _, _, pos, _ ->
+            val pkg = adapter.getPackageNameAt(pos) ?: return@setOnItemLongClickListener true
+            val info = adapter.items[pos]
+            val isFrozen = AppManager.isAppFrozen(pkg)
+            com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                .setTitle(info.name)
+                .setItems(arrayOf(
+                    if (isFrozen) "Lepaskan (Unfreeze)" else "Bekukan (Freeze)",
+                    "Hapus dari daftar"
+                )) { _, which ->
+                    when (which) {
+                        0 -> CoroutineScope(Dispatchers.IO).launch {
+                            AppManager.setAppFrozen(pkg, !isFrozen)
+                            activity?.runOnUiThread { reload() }
+                        }
+                        1 -> {
+                            HailData.removeCheckedApp(pkg)
+                            reload()
+                        }
+                    }
+                }.show()
+            true
+        }
         return view
     }
 
@@ -49,7 +75,10 @@ class FreezerFragment(private val isSystem: Boolean) : Fragment() {
     private fun reload() {
         val all = HailData.checkedList.filter { it.applicationInfo != null }
         val filtered = all.filter {
-            val isSys = (it.applicationInfo!!.flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0
+            val flags = it.applicationInfo!!.flags
+            // Filter ketat: System app vs User app
+            val isSys = (flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0 ||
+                        (flags and android.content.pm.ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) != 0
             if (isSystem) isSys else !isSys
         }
         adapter.items = filtered
@@ -58,8 +87,12 @@ class FreezerFragment(private val isSystem: Boolean) : Fragment() {
 
     private inner class FreezerAdapter : BaseAdapter() {
         var items: List<AppInfo> = emptyList()
-        override fun getCount() = items.size
-        override fun getItem(position: Int): Any = items[position]
+        
+        // +1 untuk tombol Tambah
+        override fun getCount() = items.size + 1 
+        
+        override fun getItem(position: Int): Any = if (position < items.size) items[position] else "ADD_BUTTON"
+        
         override fun getItemId(position: Int) = position.toLong()
         
         fun getPackageNameAt(position: Int): String? {
@@ -68,11 +101,24 @@ class FreezerFragment(private val isSystem: Boolean) : Fragment() {
 
         override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View {
             val v = convertView ?: layoutInflater.inflate(R.layout.item_freezer, parent, false)
-            val info = items[position]
             val icon = v.findViewById<ImageView>(R.id.freezer_icon)
             val name = v.findViewById<TextView>(R.id.freezer_name)
             val badge = v.findViewById<TextView>(R.id.freezer_badge)
             
+            // Slot untuk tombol Tambah (+)
+            if (position == items.size) {
+                icon.setImageResource(android.R.drawable.ic_input_add)
+                name.text = "Tambah"
+                badge.visibility = View.GONE
+                v.alpha = 1f
+                v.setOnClickListener {
+                    startActivity(Intent(requireContext(), AddAppActivity::class.java))
+                }
+                return v
+            }
+
+            v.setOnClickListener(null) // Hapus listener lama
+            val info = items[position]
             info.applicationInfo?.let { icon.setImageDrawable(it.loadIcon(requireContext().packageManager)) }
             name.text = info.name
             val frozen = AppManager.isAppFrozen(info.packageName)

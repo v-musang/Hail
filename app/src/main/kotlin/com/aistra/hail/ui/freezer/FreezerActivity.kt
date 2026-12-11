@@ -73,6 +73,10 @@ class FreezerActivity : AppCompatActivity() {
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        if (item.itemId == R.id.action_settings) {
+            startActivity(Intent(this, com.aistra.hail.ui.settings.SettingsFragment::class.java))
+            return true
+        }
         if (item.itemId == R.id.action_add_app) {
             startActivity(Intent(this, AddAppActivity::class.java))
             return true
