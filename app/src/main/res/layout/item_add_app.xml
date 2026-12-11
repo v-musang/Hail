@@ -5,10 +5,20 @@
     android:orientation="horizontal"
     android:padding="12dp"
     android:gravity="center_vertical">
+    
+    <!-- Indikator Warna (Merah/Kuning/Hijau) -->
+    <View
+        android:id="@+id/color_indicator"
+        android:layout_width="6dp"
+        android:layout_height="36dp"
+        android:layout_marginEnd="12dp"
+        android:background="#000000" />
+
     <ImageView
         android:id="@+id/app_icon"
         android:layout_width="40dp"
         android:layout_height="40dp" />
+        
     <TextView
         android:id="@+id/app_name"
         android:layout_width="0dp"
@@ -16,6 +26,7 @@
         android:layout_weight="1"
         android:paddingStart="12dp"
         android:textColor="#FFFFFF" />
+        
     <CheckBox
         android:id="@+id/app_checkbox"
         android:layout_width="wrap_content"

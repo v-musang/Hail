@@ -70,14 +70,7 @@ class AddAppActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btn_save).setOnClickListener {
             val checkedPkgs = adapter.getCheckedApps()
             CoroutineScope(Dispatchers.IO).launch {
-                // 1. Hapus dari Hail jika tidak dicentang di sini
-                val currentChecked = HailData.checkedList.map { it.packageName }
-                currentChecked.forEach { pkg ->
-                    if (pkg !in checkedPkgs && !pkg.contains("com.aistra.hail")) {
-                        HailData.removeCheckedApp(pkg)
-                    }
-                }
-                // 2. Tambah ke Hail jika dicentang
+                // HANYA TAMBAH yang dicentang, JANGAN hapus yang sudah ada
                 checkedPkgs.forEach {
                     if (!HailData.isChecked(it)) HailData.addCheckedApp(it)
                 }
@@ -122,6 +115,20 @@ class AddAppActivity : AppCompatActivity() {
             
             view.findViewById<TextView>(R.id.app_name).text = info.loadLabel(packageManager)
             view.findViewById<ImageView>(R.id.app_icon).setImageDrawable(info.loadIcon(packageManager))
+            
+            // Logika Pewarnaan
+            val colorView = view.findViewById<View>(R.id.color_indicator)
+            val flags = info.flags
+            val isPriv = (flags and ApplicationInfo.FLAG_SYSTEM) != 0 && 
+                         (info.sourceDir?.contains("/priv-app/") == true)
+            val isSys = (flags and ApplicationInfo.FLAG_SYSTEM) != 0 || 
+                        (flags and ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) != 0
+            
+            when {
+                isPriv -> colorView.setBackgroundColor(0xFFFF0000.toInt()) // Merah (Priv)
+                isSys -> colorView.setBackgroundColor(0xFFFFD700.toInt())  // Kuning (System)
+                else -> colorView.setBackgroundColor(0xFF00FF00.toInt())   // Hijau (User)
+            }
             
             val cb = view.findViewById<CheckBox>(R.id.app_checkbox)
             cb.setOnCheckedChangeListener(null) // Hapus listener lama
