@@ -117,10 +117,10 @@ class AddAppActivity : AppCompatActivity() {
             val isUpdatedSystemFlag = (flags and ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) != 0
             
             when {
-                // Merah: Priv-App (semua folder priv-app)
-                sourceDir.contains("/priv-app/") -> colorView.setBackgroundColor(0xFFFF0000.toInt())
+                // Merah: Priv-App (pakai HPackages.isPrivilegedApp - akurat!)
+                com.aistra.hail.utils.HPackages.isPrivilegedApp(info.packageName) -> colorView.setBackgroundColor(0xFFFF0000.toInt())
 
-                // Kuning: System App yang di-update (misal Poco Launcher)
+                // Kuning: System App yang di-update (bukan Priv-App)
                 isUpdatedSystemFlag -> colorView.setBackgroundColor(0xFFFFD700.toInt())
 
                 // Hijau: Sisanya (System biasa & User App)

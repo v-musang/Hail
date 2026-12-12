@@ -95,10 +95,10 @@ class FreezerFragment(private val isSystem: Boolean) : Fragment() {
             val flags = appInfo?.flags ?: 0
             val isUpdatedSystemFlag = (flags and android.content.pm.ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) != 0
             when {
-                // Merah: Priv-App (semua folder priv-app)
-                sourceDir.contains("/priv-app/") -> colorBar.setBackgroundColor(0xFFFF0000.toInt())
+                // Merah: Priv-App (pakai HPackages.isPrivilegedApp - akurat!)
+                com.aistra.hail.utils.HPackages.isPrivilegedApp(info.packageName) -> colorBar.setBackgroundColor(0xFFFF0000.toInt())
 
-                // Kuning: System App yang di-update (misal Poco Launcher)
+                // Kuning: System App yang di-update (bukan Priv-App)
                 isUpdatedSystemFlag -> colorBar.setBackgroundColor(0xFFFFD700.toInt())
 
                 // Hijau: Sisanya (System biasa & User App)
