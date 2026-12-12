@@ -111,6 +111,7 @@ class AddAppActivity : AppCompatActivity() {
 
             // Logika Pewarnaan berdasarkan ApplicationInfo API
             val colorView = view.findViewById<View>(R.id.color_indicator)
+            val labelView = view.findViewById<TextView>(R.id.app_label)
             val flags = info.flags
             val sourceDir = info.sourceDir ?: ""
             val isSystemFlag = (flags and ApplicationInfo.FLAG_SYSTEM) != 0
@@ -125,6 +126,20 @@ class AddAppActivity : AppCompatActivity() {
 
                 // Hijau: Sisanya (System biasa & User App)
                 else -> colorView.setBackgroundColor(0xFF00FF00.toInt())
+            }
+            
+            // Label lokasi folder
+            labelView.text = when {
+                sourceDir.contains("/system/priv-app/") -> "[system/priv-app]"
+                sourceDir.contains("/system_ext/priv-app/") -> "[system_ext/priv-app]"
+                sourceDir.contains("/product/priv-app/") -> "[product/priv-app]"
+                sourceDir.contains("/vendor/priv-app/") -> "[vendor/priv-app]"
+                sourceDir.contains("/system/app/") -> "[system/app]"
+                sourceDir.contains("/system_ext/app/") -> "[system_ext/app]"
+                sourceDir.contains("/product/app/") -> "[product/app]"
+                sourceDir.contains("/vendor/app/") -> "[vendor/app]"
+                sourceDir.contains("/data/app/") -> "[data/app]"
+                else -> "[lainnya]"
             }
             val cb = view.findViewById<CheckBox>(R.id.app_checkbox)
             cb.setOnCheckedChangeListener(null)

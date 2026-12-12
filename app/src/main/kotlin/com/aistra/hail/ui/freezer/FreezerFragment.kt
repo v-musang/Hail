@@ -67,6 +67,7 @@ class FreezerFragment(private val isSystem: Boolean) : Fragment() {
             val name = v.findViewById<TextView>(R.id.freezer_name)
             val badge = v.findViewById<TextView>(R.id.freezer_badge)
             val colorBar = v.findViewById<View>(R.id.color_indicator)
+            val labelView = v.findViewById<TextView>(R.id.freezer_label)
 
             // Slot tombol Tambah (+)
             if (position == items.size) {
@@ -103,6 +104,20 @@ class FreezerFragment(private val isSystem: Boolean) : Fragment() {
 
                 // Hijau: Sisanya (System biasa & User App)
                 else -> colorBar.setBackgroundColor(0xFF00FF00.toInt())
+            }
+            
+            // Label lokasi folder
+            labelView.text = when {
+                sourceDir.contains("/system/priv-app/") -> "[system/priv-app]"
+                sourceDir.contains("/system_ext/priv-app/") -> "[system_ext/priv-app]"
+                sourceDir.contains("/product/priv-app/") -> "[product/priv-app]"
+                sourceDir.contains("/vendor/priv-app/") -> "[vendor/priv-app]"
+                sourceDir.contains("/system/app/") -> "[system/app]"
+                sourceDir.contains("/system_ext/app/") -> "[system_ext/app]"
+                sourceDir.contains("/product/app/") -> "[product/app]"
+                sourceDir.contains("/vendor/app/") -> "[vendor/app]"
+                sourceDir.contains("/data/app/") -> "[data/app]"
+                else -> "[lainnya]"
             }
 
             // KLIK: Buka aplikasi (atau unfreeze dulu)
