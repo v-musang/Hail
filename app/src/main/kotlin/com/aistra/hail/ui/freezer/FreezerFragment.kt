@@ -35,6 +35,11 @@ class FreezerFragment(private val isSystem: Boolean) : Fragment() {
         reload()
     }
 
+    
+    fun refreshData() {
+        reload()
+    }
+
     private fun reload() {
         val all = HailData.checkedList.filter { it.applicationInfo != null }
         val filtered = all.filter {

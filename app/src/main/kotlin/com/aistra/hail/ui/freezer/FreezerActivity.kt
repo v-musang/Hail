@@ -61,6 +61,8 @@ class FreezerActivity : AppCompatActivity() {
                 }
                 runOnUiThread {
                     HUI.showToast("$count aplikasi dibekukan")
+                    // Refresh tampilan Fragment tanpa recreate()
+                    refreshFragments()
                 }
             }
         }
@@ -104,6 +106,22 @@ class FreezerActivity : AppCompatActivity() {
             }
             .setNegativeButton("Batal", null)
             .show()
+    }
+
+    
+    private fun refreshFragments() {
+        // Refresh semua Fragment di ViewPager
+        val viewPager = findViewById<androidx.viewpager2.widget.ViewPager2>(R.id.view_pager)
+        val adapter = viewPager.adapter
+        if (adapter is FragmentStateAdapter) {
+            for (i in 0 until adapter.itemCount) {
+                // Gunakan Fragment yang aktif
+                val fragment = supportFragmentManager.findFragmentByTag("f$i")
+                if (fragment is FreezerFragment) {
+                    fragment.refreshData()
+                }
+            }
+        }
     }
 
     private fun goHome() {
