@@ -92,6 +92,8 @@ class FreezerFragment(private val isSystem: Boolean) : Fragment() {
             // Warna berdasarkan folder path (akurat)
             val appInfo = info.applicationInfo
             val sourceDir = appInfo?.sourceDir ?: ""
+            val flags = appInfo?.flags ?: 0
+            val isUpdatedSystemFlag = (flags and android.content.pm.ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) != 0
             when {
                 // Merah: Priv-App (semua folder priv-app)
                 sourceDir.contains("/priv-app/") -> colorBar.setBackgroundColor(0xFFFF0000.toInt())
