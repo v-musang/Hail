@@ -117,16 +117,15 @@ class AddAppActivity : AppCompatActivity() {
             val isUpdatedSystemFlag = (flags and ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) != 0
             
             when {
-                // Merah: Priv-App
-                isSystemFlag && sourceDir.contains("/priv-app/") -> colorView.setBackgroundColor(0xFFFF0000.toInt())
-                
-                // Kuning: System App
-                isSystemFlag || isUpdatedSystemFlag -> colorView.setBackgroundColor(0xFFFFD700.toInt())
-                
-                // Hijau: User App
+                // Merah: Priv-App (semua folder priv-app)
+                sourceDir.contains("/priv-app/") -> colorView.setBackgroundColor(0xFFFF0000.toInt())
+
+                // Kuning: System App yang di-update
+                isUpdatedSystemFlag -> colorView.setBackgroundColor(0xFFFFD700.toInt())
+
+                // Hijau: System biasa & User App
                 else -> colorView.setBackgroundColor(0xFF00FF00.toInt())
             }
-
             val cb = view.findViewById<CheckBox>(R.id.app_checkbox)
             cb.setOnCheckedChangeListener(null)
             cb.isChecked = info.packageName in checkedPkgs
