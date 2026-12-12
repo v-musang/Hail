@@ -78,7 +78,6 @@ class FreezerActivity : AppCompatActivity() {
                 showModeDialog()
                 return true
             }
-            
             R.id.action_add_app -> {
                 startActivity(Intent(this, AddAppActivity::class.java).putExtra("all", true))
                 return true
@@ -101,14 +100,6 @@ class FreezerActivity : AppCompatActivity() {
                 dialog.dismiss()
             }
             .setNegativeButton("Batal", null)
-            .show()
-    }
-
-    
-        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-            .setTitle("Diagnosa Path (15 Pertama)")
-            .setMessage(sb.toString())
-            .setPositiveButton("Tutup", null)
             .show()
     }
 
