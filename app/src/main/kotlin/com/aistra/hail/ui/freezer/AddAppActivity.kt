@@ -63,7 +63,15 @@ class AddAppActivity : AppCompatActivity() {
 
         findViewById<Button>(R.id.btn_save).setOnClickListener {
             val checkedPkgs = adapter.getCheckedApps()
+            val allShownPkgs = adapter.getAllPackageNames()
             CoroutineScope(Dispatchers.IO).launch {
+                // 1. Hapus yang TIDAK dicentang
+                allShownPkgs.forEach { pkg ->
+                    if (pkg !in checkedPkgs && HailData.isChecked(pkg)) {
+                        HailData.removeCheckedApp(pkg)
+                    }
+                }
+                // 2. Tambah yang dicentang
                 checkedPkgs.forEach {
                     if (!HailData.isChecked(it)) HailData.addCheckedApp(it)
                 }
@@ -95,6 +103,8 @@ class AddAppActivity : AppCompatActivity() {
             items.forEach { if (HailData.isChecked(it.packageName)) checkedPkgs.add(it.packageName) }
             notifyDataSetChanged()
         }
+
+        fun getAllPackageNames() = items.map { it.packageName }
 
         fun getCheckedApps() = items.filter { it.packageName in checkedPkgs }.map { it.packageName }
 
