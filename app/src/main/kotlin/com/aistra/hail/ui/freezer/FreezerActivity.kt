@@ -95,6 +95,10 @@ class FreezerActivity : AppCompatActivity() {
             .setTitle("Pilih Mode Kerja")
             .setSingleChoiceItems(modes, checkedItem) { dialog, which ->
                 HailData.changeWorkingMode(values[which])
+                // Init Dhizuku jika mode Dhizuku dipilih
+                if (values[which].startsWith("dhizuku")) {
+                    com.aistra.hail.utils.HDhizuku.init()
+                }
                 HUI.showToast("Mode kerja diubah ke: ${modes[which]}")
                 dialog.dismiss()
             }
