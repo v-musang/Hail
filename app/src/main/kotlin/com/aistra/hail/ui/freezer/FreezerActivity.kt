@@ -61,7 +61,6 @@ class FreezerActivity : AppCompatActivity() {
                 }
                 runOnUiThread {
                     HUI.showToast("$count aplikasi dibekukan")
-                    recreate()
                 }
             }
         }
