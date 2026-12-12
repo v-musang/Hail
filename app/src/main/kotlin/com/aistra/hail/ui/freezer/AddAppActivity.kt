@@ -120,10 +120,10 @@ class AddAppActivity : AppCompatActivity() {
                 // Merah: Priv-App (semua folder priv-app)
                 sourceDir.contains("/priv-app/") -> colorView.setBackgroundColor(0xFFFF0000.toInt())
 
-                // Kuning: System App yang di-update
+                // Kuning: System App yang di-update (misal Poco Launcher)
                 isUpdatedSystemFlag -> colorView.setBackgroundColor(0xFFFFD700.toInt())
 
-                // Hijau: System biasa & User App
+                // Hijau: Sisanya (System biasa & User App)
                 else -> colorView.setBackgroundColor(0xFF00FF00.toInt())
             }
             val cb = view.findViewById<CheckBox>(R.id.app_checkbox)

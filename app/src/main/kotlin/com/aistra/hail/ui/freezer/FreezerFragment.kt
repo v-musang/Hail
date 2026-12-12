@@ -89,18 +89,17 @@ class FreezerFragment(private val isSystem: Boolean) : Fragment() {
             badge.visibility = if (frozen) View.VISIBLE else View.GONE
             v.alpha = if (frozen) 0.6f else 1f
 
-            // Warna: Merah (Priv-App), Kuning (System Updated), Hijau (System Biasa & User)
+            // Warna berdasarkan folder path (akurat)
             val appInfo = info.applicationInfo
-            val flags = appInfo?.flags ?: 0
             val sourceDir = appInfo?.sourceDir ?: ""
-            val isSystemFlag = (flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0
-            val isUpdatedSystemFlag = (flags and android.content.pm.ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) != 0
             when {
-                // Merah: Priv-App (di folder priv-app)
+                // Merah: Priv-App (semua folder priv-app)
                 sourceDir.contains("/priv-app/") -> colorBar.setBackgroundColor(0xFFFF0000.toInt())
-                // Kuning: System App yang di-update
+
+                // Kuning: System App yang di-update (misal Poco Launcher)
                 isUpdatedSystemFlag -> colorBar.setBackgroundColor(0xFFFFD700.toInt())
-                // Hijau: System biasa & User
+
+                // Hijau: Sisanya (System biasa & User App)
                 else -> colorBar.setBackgroundColor(0xFF00FF00.toInt())
             }
 
